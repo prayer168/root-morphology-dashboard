@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>不同形態的根 Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    :root {
+      --brown-dark:  #5D4037;
+      --brown-main:  #795548;
+      --brown-light: #BCAAA4;
+      --brown-pale:  #EFEBE9;
+      --green-dark:  #2E7D32;
+      --green-main:  #43A047;
+      --text-dark:   #3E2723;
+      --text-mid:    #795548;
+      --shadow:      0 4px 20px rgba(93,64,55,0.13);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      background: #FBE9E7;
+      color: var(--text-dark);
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #3E2723 0%, #5D4037 50%, #795548 100%);
+      color: #fff;
+      text-align: center;
+      padding: 48px 20px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    header h1 { font-size: 2.6rem; font-weight: 900; letter-spacing:.08em; position: relative; }
+    header p  { font-size: 1rem; opacity:.8; margin-top:8px; position: relative; }
+
+    /* ── Nav ── */
+    nav {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      position: sticky; top:0; z-index:100;
+      display: flex; justify-content: center;
+      overflow-x: auto;
+    }
+    nav a {
+      text-decoration: none; color: var(--text-mid);
+      font-size: .85rem; font-weight: 500;
+      padding: 14px 18px;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+    nav a:hover { color: var(--brown-main); border-bottom-color: var(--brown-main); background: var(--brown-pale); }
+
+    /* ── Layout ── */
+    .section-outer { max-width: 980px; margin: 0 auto; padding: 40px 20px; }
+    .card {
+      background: #fff; border-radius: 24px;
+      box-shadow: var(--shadow); padding: 36px;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--brown-dark); margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-sub { color: #777; font-size: .9rem; margin-bottom: 28px; }
+
+    /* ── Toggle ── */
+    .toggle-row { display: flex; gap: 12px; margin-bottom: 22px; justify-content: center; flex-wrap: wrap; }
+    .toggle-btn {
+      padding: 10px 28px;
+      border: 2px solid var(--brown-main);
+      border-radius: 100px;
+      background: #fff; color: var(--brown-main);
+      font-family: inherit; font-size: .9rem; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .toggle-btn.active { background: var(--brown-main); color: #fff; }
+
+    .anim-view { display: none; border-radius: 16px; overflow: hidden; }
+    .anim-view.active { display: block; }
+
+    .anim-caption {
+      background: var(--brown-pale); text-align: center;
+      padding: 12px; font-size: .84rem; color: var(--text-mid);
+    }
+
+    /* ════════════════════════════════
+       Section 2 — Root Types
+    ════════════════════════════════ */
+    .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 20px; }
+    .type-card {
+      border-radius: 20px; padding: 24px;
+      border: 2px solid transparent;
+      transition: all .2s;
+    }
+    .type-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+    .type-card.taproot  { background: #FFF8E1; border-color: #FFD54F; }
+    .type-card.fibrous  { background: #E8F5E9; border-color: #81C784; }
+    .type-card.modified { background: #EDE7F6; border-color: #9575CD; }
+
+    .tc-icon { font-size: 2.4rem; margin-bottom: 8px; }
+    .tc-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .taproot  .tc-name { color: #E65100; }
+    .fibrous  .tc-name { color: #1B5E20; }
+    .modified .tc-name { color: #4527A0; }
+    .tc-desc { font-size: .85rem; color: #666; line-height: 1.65; }
+    .tc-examples { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-tag { padding: 3px 10px; border-radius: 100px; font-size: .75rem; font-weight: 600; }
+    .taproot  .tc-tag { background: #FFF3E0; color: #BF360C; border: 1px solid #FFCC80; }
+    .fibrous  .tc-tag { background: #F1F8E9; color: #1B5E20; border: 1px solid #A5D6A7; }
+    .modified .tc-tag { background: #F3E5F5; color: #4527A0; border: 1px solid #CE93D8; }
+
+    .mod-title { font-size: 1.05rem; font-weight: 700; color: #4527A0; margin: 28px 0 16px; padding-left: 10px; border-left: 4px solid #9575CD; }
+    .mod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 14px; }
+    .mod-card {
+      border-radius: 16px; padding: 18px; text-align: center;
+      border-top: 4px solid;
+    }
+    .mod-store  { background: #FFF3E0; border-color: #FF8F00; }
+    .mod-air    { background: #E1F5FE; border-color: #0288D1; }
+    .mod-prop   { background: #E8F5E9; border-color: #388E3C; }
+    .mod-climb  { background: #F3E5F5; border-color: #7B1FA2; }
+    .mod-breath { background: #E0F2F1; border-color: #00796B; }
+
+    .mod-icon { font-size: 2rem; margin-bottom: 8px; }
+    .mod-name { font-size: .88rem; font-weight: 700; margin-bottom: 6px; }
+    .mod-store  .mod-name { color: #E65100; }
+    .mod-air    .mod-name { color: #01579B; }
+    .mod-prop   .mod-name { color: #1B5E20; }
+    .mod-climb  .mod-name { color: #6A1B9A; }
+    .mod-breath .mod-name { color: #004D40; }
+    .mod-desc { font-size: .78rem; color: #666; line-height: 1.55; }
+    .mod-eg   { font-size: .72rem; color: #999; margin-top: 6px; font-style: italic; }
+
+    /* ════════════════════════════════
+       Section 3 — Root Structure
+    ════════════════════════════════ */
+    .root-layout { display: flex; gap: 28px; align-items: flex-start; }
+    .root-svg-col { flex: 1 1 240px; }
+    .root-info-col { flex: 1 1 220px; }
+    .root-info-box {
+      background: var(--brown-pale); border-radius: 16px;
+      padding: 20px; border-left: 4px solid var(--brown-main);
+      min-height: 160px;
+    }
+    .root-info-box h3 { font-size: 1.05rem; color: var(--brown-dark); margin-bottom: 8px; }
+    .root-info-box p  { font-size: .88rem; line-height: 1.7; color: #555; }
+
+    .root-part { cursor: pointer; transition: filter .2s; }
+    .root-part:hover   { filter: brightness(1.12); }
+    .root-part.sel     { filter: brightness(1.2) drop-shadow(0 0 8px rgba(121,85,72,.7)); }
+
+    /* ════════════════════════════════
+       Section 4 — Functions
+    ════════════════════════════════ */
+    .func-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 18px; }
+    .func-card {
+      background: var(--brown-pale); border-radius: 20px;
+      padding: 24px; text-align: center;
+      border-top: 4px solid var(--brown-main);
+    }
+    .func-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .func-name { font-size: .95rem; font-weight: 700; color: var(--brown-dark); margin-bottom: 8px; }
+    .func-desc { font-size: .82rem; color: #666; line-height: 1.6; }
+    .func-ex   { font-size: .75rem; color: #999; margin-top: 8px; font-style: italic; }
+
+    /* ════════════════════════════════
+       Section 5 — Comparison
+    ════════════════════════════════ */
+    .cmp-table {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+    .cmp-table th { padding: 15px 18px; font-size: .95rem; font-weight: 700; }
+    .cmp-table th:first-child { background: #F5F5F5; color: #666; }
+    .cmp-table .h-tap { background: #E65100; color: #fff; }
+    .cmp-table .h-fib { background: #2E7D32; color: #fff; }
+    .cmp-table td { padding: 13px 18px; font-size: .88rem; border-bottom: 1px solid #eee; }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table td:first-child { background: #FAFAFA; font-weight: 600; color: #555; }
+    .cmp-table .c-tap { background: #FFF8E1; color: #BF360C; }
+    .cmp-table .c-fib { background: #F1F8E9; color: #1B5E20; }
+
+    /* ════════════════════════════════
+       Section 6 — Quiz
+    ════════════════════════════════ */
+    .quiz-intro { text-align: center; padding: 24px 0 36px; }
+    .quiz-intro .qi-icon { font-size: 3.5rem; margin-bottom: 14px; }
+    .quiz-intro p { font-size: 1rem; color: #666; margin-bottom: 26px; }
+    .start-btn {
+      padding: 14px 44px;
+      background: linear-gradient(135deg, #795548, #5D4037);
+      color: #fff; border: none; border-radius: 100px;
+      font-family: inherit; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(93,64,55,.3);
+      transition: transform .1s, box-shadow .2s;
+    }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(93,64,55,.4); }
+
+    #quizBody { display: none; }
+    .qprog { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .qprog-wrap { flex: 1; background: #E0E0E0; border-radius: 100px; height: 10px; overflow: hidden; }
+    .qprog-bar  { height: 100%; background: linear-gradient(90deg, #BCAAA4, #5D4037); border-radius: 100px; transition: width .4s; }
+    .qprog-txt  { font-size: .82rem; color: #999; white-space: nowrap; }
+
+    .q-card { background: var(--brown-pale); border-radius: 20px; padding: 26px; }
+    .q-badge {
+      display: inline-block; background: var(--brown-main); color: #fff;
+      border-radius: 100px; padding: 3px 14px; font-size: .75rem; font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .q-text { font-size: 1rem; font-weight: 600; color: var(--text-dark); line-height: 1.55; margin-bottom: 20px; }
+
+    .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opt-btn {
+      padding: 12px 14px; background: #fff;
+      border: 2px solid #E0E0E0; border-radius: 12px;
+      font-family: inherit; font-size: .88rem; cursor: pointer;
+      text-align: left; transition: all .2s; line-height: 1.4;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--brown-main); background: var(--brown-pale); }
+    .opt-btn.correct { border-color: #43A047; background: #E8F5E9; color: #1B5E20; font-weight: 600; }
+    .opt-btn.wrong   { border-color: #E53935; background: #FFEBEE; color: #B71C1C; }
+
+    .tf-row { display: flex; gap: 14px; }
+    .tf-btn {
+      flex: 1; padding: 15px;
+      background: #fff; border: 2px solid #E0E0E0; border-radius: 12px;
+      font-family: inherit; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+    }
+    .tf-btn:hover:not(:disabled) { border-color: var(--brown-main); background: var(--brown-pale); }
+    .tf-btn.correct { border-color: #43A047; background: #E8F5E9; color: #1B5E20; }
+    .tf-btn.wrong   { border-color: #E53935; background: #FFEBEE; color: #B71C1C; }
+
+    .q-fb {
+      margin-top: 14px; padding: 10px 16px; border-radius: 10px;
+      font-size: .88rem; font-weight: 500; display: none; line-height: 1.5;
+    }
+    .q-fb.correct { background: #E8F5E9; color: #2E7D32; }
+    .q-fb.wrong   { background: #FFEBEE; color: #C62828; }
+
+    .next-btn {
+      display: none; margin-top: 16px; padding: 11px 30px;
+      background: var(--brown-main); color: #fff;
+      border: none; border-radius: 100px;
+      font-family: inherit; font-size: .92rem; font-weight: 600;
+      cursor: pointer; transition: background .2s;
+    }
+    .next-btn:hover { background: var(--brown-dark); }
+
+    #quizResult { display: none; text-align: center; padding: 40px 20px; }
+    .res-emoji { font-size: 4rem; margin-bottom: 14px; }
+    .res-score { font-size: 3rem; font-weight: 900; color: var(--brown-dark); }
+    .res-lbl   { font-size: .95rem; color: #888; margin-bottom: 6px; }
+    .res-msg   { font-size: 1rem; color: var(--text-mid); margin: 16px 0 28px; }
+    .retry-btn {
+      padding: 12px 34px; background: linear-gradient(135deg, #795548, #5D4037);
+      color: #fff; border: none; border-radius: 100px;
+      font-family: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 22px;
+      background: var(--brown-dark); color: rgba(255,255,255,.55);
+      font-size: .8rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.8rem; }
+      .card { padding: 22px 16px; }
+      .root-layout { flex-direction: column; }
+      .opts-grid { grid-template-columns: 1fr; }
+      .cmp-table { font-size: .78rem; }
+      .cmp-table th, .cmp-table td { padding: 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ Header ══════════════════════════════ -->
+<header>
+  <h1>🌱 不同形態的根</h1>
+  <p>探索植物根系的種類、結構與功能</p>
+</header>
+
+<!-- ══ Nav ════════════════════════════════ -->
+<nav>
+  <a href="#s1">🎬 動畫</a>
+  <a href="#s2">🌿 根的形態</a>
+  <a href="#s3">🔬 根的結構</a>
+  <a href="#s4">⚡ 根的功能</a>
+  <a href="#s5">📊 比較</a>
+  <a href="#s6">📝 測驗</a>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     Section 1 — Animation
+══════════════════════════════════════════ -->
+<div class="section-outer" id="s1">
+  <div class="card">
+    <div class="section-title">🎬 根系動畫</div>
+    <div class="section-sub">切換直根系與鬚根系，觀察兩種根系的差異</div>
+
+    <div class="toggle-row">
+      <button class="toggle-btn active" onclick="switchAnim('tap',this)">🥕 直根系</button>
+      <button class="toggle-btn"        onclick="switchAnim('fib',this)">🌾 鬚根系</button>
+    </div>
+
+    <!-- Taproot scene -->
+    <div class="anim-view active" id="tap-view">
+      <svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#87CEEB"/>
+            <stop offset="100%" stop-color="#C8E8F8"/>
+          </linearGradient>
+          <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8D6E63"/>
+            <stop offset="45%" stop-color="#6D4C41"/>
+            <stop offset="100%" stop-color="#4E342E"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect x="0" y="0" width="600" height="140" fill="url(#skyG)"/>
+        <!-- Clouds -->
+        <ellipse cx="110" cy="48" rx="52" ry="20" fill="white" opacity="0.75"/>
+        <ellipse cx="145" cy="42" rx="36" ry="17" fill="white" opacity="0.7"/>
+        <ellipse cx="480" cy="65" rx="45" ry="16" fill="white" opacity="0.6"/>
+        <ellipse cx="510" cy="59" rx="28" ry="13" fill="white" opacity="0.55"/>
+
+        <!-- Soil -->
+        <rect x="0" y="140" width="600" height="240" fill="url(#soilG)"/>
+        <!-- Soil surface line -->
+        <rect x="0" y="137" width="600" height="6" fill="#6D4C41" rx="1"/>
+        <!-- Soil pebbles -->
+        <circle cx="90"  cy="155" r="4" fill="#795548" opacity="0.4"/>
+        <circle cx="220" cy="162" r="3" fill="#795548" opacity="0.3"/>
+        <circle cx="420" cy="150" r="5" fill="#6D4C41" opacity="0.35"/>
+        <circle cx="530" cy="170" r="3" fill="#795548" opacity="0.3"/>
+        <circle cx="160" cy="185" r="2.5" fill="#8D6E63" opacity="0.3"/>
+        <circle cx="460" cy="200" r="3.5" fill="#6D4C41" opacity="0.3"/>
+
+        <!-- Plant stem -->
+        <rect x="293" y="22" width="14" height="118" fill="#4CAF50" rx="5"/>
+        <rect x="296" y="26" width="4" height="108" fill="#66BB6A" rx="3" opacity="0.5"/>
+
+        <!-- Left leaf -->
+        <path d="M300,80 C278,62 218,58 208,74 C198,90 252,108 300,100 Z" fill="#66BB6A"/>
+        <path d="M300,80 C282,73 255,70 243,76" stroke="#388E3C" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M243,76 C255,68 270,65 282,68" stroke="#388E3C" stroke-width="1" fill="none" opacity="0.4"/>
+
+        <!-- Right leaf -->
+        <path d="M300,100 C322,82 380,78 390,94 C400,110 346,122 300,114 Z" fill="#81C784"/>
+        <path d="M300,100 C320,94 350,91 366,96" stroke="#388E3C" stroke-width="1.5" fill="none" opacity="0.6"/>
+
+        <!-- Zone labels -->
+        <rect x="10" y="54" width="72" height="22" fill="rgba(255,255,255,0.8)" rx="6"/>
+        <text x="46" y="69" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="11" fill="#555">地上部分</text>
+        <rect x="10" y="155" width="72" height="22" fill="rgba(255,255,255,0.25)" rx="6"/>
+        <text x="46" y="170" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="11" fill="#fff">地下部分</text>
+
+        <!-- TAPROOT: main thick root -->
+        <path d="M300,143 C299,185 298,240 296,295 C295,318 294,338 292,355" stroke="#8D6E63" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <path d="M302,150 C301,195 300,245 298,295" stroke="#A1887F" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.45"/>
+
+        <!-- Lateral roots left 1st level -->
+        <path d="M299,178 C278,175 244,168 212,162" stroke="#A1887F" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path d="M212,162 C196,160 180,160 168,163" stroke="#BCAAA4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M168,163 C156,167 146,174 140,183" stroke="#D7CCC8" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+        <!-- Lateral roots right 1st level -->
+        <path d="M299,205 C322,202 360,197 392,192" stroke="#A1887F" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path d="M392,192 C408,190 424,191 436,195" stroke="#BCAAA4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M436,195 C448,200 455,209 457,220" stroke="#D7CCC8" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+        <!-- Lateral roots left 2nd level -->
+        <path d="M297,242 C272,240 233,238 200,242" stroke="#BCAAA4" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M200,242 C184,244 170,250 162,260" stroke="#D7CCC8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Lateral roots right 2nd level -->
+        <path d="M296,272 C322,270 362,270 395,276" stroke="#BCAAA4" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M395,276 C412,280 424,288 430,300" stroke="#D7CCC8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Fine rootlets -->
+        <path d="M140,183 C130,192 126,204 128,218" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M162,260 C152,272 148,286 150,300" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M457,220 C465,232 466,247 462,260" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M430,300 C440,312 442,328 438,342" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Animated water drops rising up main taproot -->
+        <circle cx="297" cy="320" r="5" fill="#29B6F6">
+          <animate attributeName="cy" values="340;240;143" dur="3s" repeatCount="indefinite" begin="0s"/>
+          <animate attributeName="opacity" values="0;0.85;0.85;0" dur="3s" repeatCount="indefinite" begin="0s"/>
+        </circle>
+        <circle cx="301" cy="310" r="4" fill="#4FC3F7">
+          <animate attributeName="cy" values="340;240;143" dur="3s" repeatCount="indefinite" begin="1s"/>
+          <animate attributeName="opacity" values="0;0.75;0.75;0" dur="3s" repeatCount="indefinite" begin="1s"/>
+        </circle>
+        <circle cx="295" cy="330" r="4.5" fill="#29B6F6">
+          <animate attributeName="cy" values="340;240;143" dur="3s" repeatCount="indefinite" begin="2s"/>
+          <animate attributeName="opacity" values="0;0.7;0.7;0" dur="3s" repeatCount="indefinite" begin="2s"/>
+        </circle>
+
+        <!-- Water dots near root tips -->
+        <circle cx="215" cy="165" r="3" fill="#29B6F6" opacity="0.5">
+          <animate attributeName="opacity" values="0.2;0.7;0.2" dur="2s" repeatCount="indefinite" begin="0.5s"/>
+        </circle>
+        <circle cx="390" cy="196" r="3" fill="#29B6F6" opacity="0.5">
+          <animate attributeName="opacity" values="0.2;0.7;0.2" dur="2s" repeatCount="indefinite" begin="1.2s"/>
+        </circle>
+
+        <!-- Bottom label -->
+        <rect x="170" y="355" width="260" height="20" fill="rgba(255,255,255,0.15)" rx="6"/>
+        <text x="300" y="369" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="12" font-weight="bold" fill="rgba(255,255,255,0.9)">直根系：主根發達，側根細小</text>
+      </svg>
+      <div class="anim-caption">💧 水分沿根毛吸收，經主根向上輸送到莖和葉 ｜ 代表植物：胡蘿蔔、蒲公英、菠菜</div>
+    </div>
+
+    <!-- Fibrous root scene -->
+    <div class="anim-view" id="fib-view">
+      <svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+        <defs>
+          <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#87CEEB"/>
+            <stop offset="100%" stop-color="#C8E8F8"/>
+          </linearGradient>
+          <linearGradient id="soilG2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8D6E63"/>
+            <stop offset="45%" stop-color="#6D4C41"/>
+            <stop offset="100%" stop-color="#4E342E"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect x="0" y="0" width="600" height="140" fill="url(#skyG2)"/>
+        <ellipse cx="130" cy="50" rx="55" ry="22" fill="white" opacity="0.72"/>
+        <ellipse cx="160" cy="44" rx="36" ry="16" fill="white" opacity="0.68"/>
+        <ellipse cx="470" cy="68" rx="48" ry="17" fill="white" opacity="0.58"/>
+
+        <!-- Soil -->
+        <rect x="0" y="140" width="600" height="240" fill="url(#soilG2)"/>
+        <rect x="0" y="137" width="600" height="6" fill="#6D4C41" rx="1"/>
+        <circle cx="80"  cy="153" r="3.5" fill="#795548" opacity="0.35"/>
+        <circle cx="250" cy="160" r="2.5" fill="#795548" opacity="0.3"/>
+        <circle cx="440" cy="148" r="4" fill="#6D4C41" opacity="0.3"/>
+        <circle cx="560" cy="168" r="3" fill="#795548" opacity="0.3"/>
+
+        <!-- Grass/plant above (multiple stems) -->
+        <rect x="287" y="50" width="10" height="90" fill="#4CAF50" rx="4"/>
+        <rect x="302" y="58" width="9" height="82" fill="#43A047" rx="4"/>
+        <rect x="274" y="62" width="8" height="78" fill="#66BB6A" rx="4"/>
+        <!-- Small leaves -->
+        <path d="M292,75 C280,62 262,60 260,72 C258,82 278,88 292,85 Z" fill="#66BB6A"/>
+        <path d="M308,90 C320,77 338,76 340,88 C342,98 322,102 308,98 Z" fill="#81C784"/>
+        <path d="M280,95 C268,85 252,88 252,98 C252,106 268,106 280,103 Z" fill="#A5D6A7"/>
+
+        <!-- Zone labels -->
+        <rect x="10" y="54" width="72" height="22" fill="rgba(255,255,255,0.8)" rx="6"/>
+        <text x="46" y="69" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="11" fill="#555">地上部分</text>
+        <rect x="10" y="155" width="72" height="22" fill="rgba(255,255,255,0.25)" rx="6"/>
+        <text x="46" y="170" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="11" fill="#fff">地下部分</text>
+
+        <!-- FIBROUS ROOTS: many thin roots of similar thickness -->
+        <!-- Center roots -->
+        <path d="M295,143 C294,168 293,210 290,258" stroke="#8D6E63" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M300,143 C300,170 301,218 302,268" stroke="#795548" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M306,143 C307,168 308,208 312,255" stroke="#8D6E63" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+        <!-- Left roots -->
+        <path d="M295,143 C285,162 268,200 252,240" stroke="#8D6E63" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <path d="M295,143 C275,158 248,190 226,225" stroke="#795548" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M293,143 C267,154 232,175 200,202" stroke="#A1887F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M292,143 C256,150 212,162 170,180" stroke="#BCAAA4" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M291,143 C248,147 196,150 148,160" stroke="#D7CCC8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Right roots -->
+        <path d="M306,143 C316,162 332,200 348,240" stroke="#8D6E63" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <path d="M307,143 C327,158 354,190 374,225" stroke="#795548" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M309,143 C335,154 370,175 400,202" stroke="#A1887F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M310,143 C344,150 388,162 430,180" stroke="#BCAAA4" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M311,143 C354,147 404,150 452,160" stroke="#D7CCC8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Fine sub-rootlets -->
+        <path d="M148,160 C132,167 120,178 115,192" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M200,202 C184,212 175,226 174,242" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M252,240 C240,252 236,268 238,285" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M290,258 C286,272 284,288 285,304" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M302,268 C303,282 306,298 308,312" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M348,240 C356,254 360,270 358,288" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M400,202 C414,213 422,228 422,244" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M452,160 C468,168 478,180 478,196" stroke="#D7CCC8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Animated water drops on multiple roots (spread out) -->
+        <circle cx="252" cy="200" r="3.5" fill="#29B6F6">
+          <animate attributeName="cy" values="235;185;143" dur="2.8s" repeatCount="indefinite" begin="0s"/>
+          <animate attributeName="opacity" values="0;0.8;0.8;0" dur="2.8s" repeatCount="indefinite" begin="0s"/>
+        </circle>
+        <circle cx="302" cy="220" r="4" fill="#4FC3F7">
+          <animate attributeName="cy" values="250;195;143" dur="2.8s" repeatCount="indefinite" begin="0.7s"/>
+          <animate attributeName="opacity" values="0;0.8;0.8;0" dur="2.8s" repeatCount="indefinite" begin="0.7s"/>
+        </circle>
+        <circle cx="350" cy="205" r="3.5" fill="#29B6F6">
+          <animate attributeName="cy" values="235;185;143" dur="2.8s" repeatCount="indefinite" begin="1.4s"/>
+          <animate attributeName="opacity" values="0;0.75;0.75;0" dur="2.8s" repeatCount="indefinite" begin="1.4s"/>
+        </circle>
+        <circle cx="200" cy="180" r="3" fill="#4FC3F7">
+          <animate attributeName="cy" values="200;165;143" dur="2.5s" repeatCount="indefinite" begin="0.4s"/>
+          <animate attributeName="opacity" values="0;0.65;0.65;0" dur="2.5s" repeatCount="indefinite" begin="0.4s"/>
+        </circle>
+        <circle cx="400" cy="182" r="3" fill="#29B6F6">
+          <animate attributeName="cy" values="200;165;143" dur="2.5s" repeatCount="indefinite" begin="1.8s"/>
+          <animate attributeName="opacity" values="0;0.65;0.65;0" dur="2.5s" repeatCount="indefinite" begin="1.8s"/>
+        </circle>
+
+        <!-- Bottom label -->
+        <rect x="155" y="342" width="290" height="20" fill="rgba(255,255,255,0.15)" rx="6"/>
+        <text x="300" y="356" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="12" font-weight="bold" fill="rgba(255,255,255,0.9)">鬚根系：眾多細根，粗細相近</text>
+      </svg>
+      <div class="anim-caption">💧 眾多細根從四面八方吸收水分，根系廣布土壤表層 ｜ 代表植物：水稻、玉米、小麥</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Section 2 — Root Morphology
+══════════════════════════════════════════ -->
+<div class="section-outer" id="s2">
+  <div class="card">
+    <div class="section-title">🌿 根的形態分類</div>
+    <div class="section-sub">植物的根依形態可分為兩大根系，以及特化的「變態根」</div>
+
+    <div class="type-grid">
+      <!-- Taproot -->
+      <div class="type-card taproot">
+        <div class="tc-icon">🥕</div>
+        <div class="tc-name">直根系（主根系）</div>
+        <div class="tc-desc">有一條明顯粗壯的<strong>主根</strong>，從主根再生出較細的側根（支根），側根再生出更細的細根，形成有明顯主次之分的根系。主根可深入土層，吸收深層水分。</div>
+        <div class="tc-examples">
+          <span class="tc-tag">胡蘿蔔</span>
+          <span class="tc-tag">蒲公英</span>
+          <span class="tc-tag">菠菜</span>
+          <span class="tc-tag">大豆</span>
+          <span class="tc-tag">松樹</span>
+        </div>
+      </div>
+
+      <!-- Fibrous -->
+      <div class="type-card fibrous">
+        <div class="tc-icon">🌾</div>
+        <div class="tc-name">鬚根系（纖維根系）</div>
+        <div class="tc-desc">沒有明顯的主根，或主根早期退化；由<strong>許多粗細相近的纖維狀根</strong>組成，從莖基部向四周擴散，廣布於土壤表層，能有效抓住土壤，防止水土流失。</div>
+        <div class="tc-examples">
+          <span class="tc-tag">水稻</span>
+          <span class="tc-tag">玉米</span>
+          <span class="tc-tag">小麥</span>
+          <span class="tc-tag">狗尾草</span>
+          <span class="tc-tag">蔥</span>
+        </div>
+      </div>
+
+      <!-- Modified -->
+      <div class="type-card modified">
+        <div class="tc-icon">🌱</div>
+        <div class="tc-name">變態根</div>
+        <div class="tc-desc">根為了適應特殊環境或執行特殊功能，在形態和構造上產生了特化，稱為<strong>變態根</strong>。常見類型包括貯藏根、氣生根、支持根、攀附根和呼吸根等。</div>
+        <div class="tc-examples">
+          <span class="tc-tag">地瓜（貯藏根）</span>
+          <span class="tc-tag">蘭花（氣生根）</span>
+          <span class="tc-tag">玉米（支持根）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modified roots sub-section -->
+    <div class="mod-title">🔀 變態根的類型</div>
+    <div class="mod-grid">
+      <div class="mod-card mod-store">
+        <div class="mod-icon">🍠</div>
+        <div class="mod-name">貯藏根</div>
+        <div class="mod-desc">根部膨大，專門儲存大量養分（澱粉、糖分），是植物度過不利季節的能量庫</div>
+        <div class="mod-eg">地瓜、蘿蔔、胡蘿蔔、甜菜</div>
+      </div>
+      <div class="mod-card mod-air">
+        <div class="mod-icon">
+          <!-- 氣生根：從樹枝懸掛在空氣中的根 -->
+          <svg viewBox="0 0 80 68" width="70" height="60" style="display:block;margin:0 auto;">
+            <!-- 樹枝 -->
+            <rect x="6" y="22" width="68" height="9" fill="#795548" rx="4"/>
+            <line x1="24" y1="22" x2="24" y2="31" stroke="#6D4C41" stroke-width="1.2" opacity="0.5"/>
+            <line x1="40" y1="22" x2="40" y2="31" stroke="#6D4C41" stroke-width="1.2" opacity="0.5"/>
+            <line x1="56" y1="22" x2="56" y2="31" stroke="#6D4C41" stroke-width="1.2" opacity="0.5"/>
+            <!-- 樹葉 -->
+            <path d="M28,22 C22,10 8,10 9,18 C10,24 25,23 28,22 Z" fill="#66BB6A"/>
+            <path d="M52,22 C58,10 72,10 71,18 C70,24 55,23 52,22 Z" fill="#81C784"/>
+            <!-- 懸掛的氣生根（3條，懸在空氣中不碰土壤）-->
+            <path d="M22,31 C21,40 20,50 19,62" stroke="#8BC34A" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M40,31 C40,41 40,52 40,64" stroke="#7CB342" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M58,31 C59,40 60,50 61,62" stroke="#8BC34A" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <!-- 根的絨毛（velamen，吸水組織）-->
+            <line x1="19" y1="42" x2="13" y2="41" stroke="#AED581" stroke-width="2" stroke-linecap="round"/>
+            <line x1="19" y1="52" x2="13" y2="52" stroke="#AED581" stroke-width="2" stroke-linecap="round"/>
+            <line x1="40" y1="44" x2="34" y2="43" stroke="#AED581" stroke-width="2" stroke-linecap="round"/>
+            <line x1="40" y1="54" x2="46" y2="53" stroke="#AED581" stroke-width="2" stroke-linecap="round"/>
+            <line x1="61" y1="42" x2="67" y2="41" stroke="#AED581" stroke-width="2" stroke-linecap="round"/>
+            <line x1="61" y1="52" x2="67" y2="52" stroke="#AED581" stroke-width="2" stroke-linecap="round"/>
+            <!-- 根尖（懸在空中）-->
+            <circle cx="19" cy="62" r="3.5" fill="#33691E"/>
+            <circle cx="40" cy="64" r="3.5" fill="#33691E"/>
+            <circle cx="61" cy="62" r="3.5" fill="#33691E"/>
+            <!-- 空氣標示 -->
+            <text x="3" y="55" font-family="Arial,sans-serif" font-size="7.5" fill="#29B6F6" opacity="0.8">空氣</text>
+          </svg>
+        </div>
+        <div class="mod-name">氣生根</div>
+        <div class="mod-desc">生長在空氣中而非土壤裡的根，能吸收空氣中的水分，有些還含有葉綠素</div>
+        <div class="mod-eg">蘭花、榕樹垂下的氣根</div>
+      </div>
+      <div class="mod-card mod-prop">
+        <div class="mod-icon">
+          <!-- 支持根：從莖基部斜出插入土壤，支撐植株 -->
+          <svg viewBox="0 0 80 68" width="70" height="60" style="display:block;margin:0 auto;">
+            <!-- 土壤 -->
+            <rect x="0" y="48" width="80" height="20" fill="#8D6E63" rx="3"/>
+            <circle cx="14" cy="54" r="2"   fill="#795548" opacity="0.5"/>
+            <circle cx="66" cy="57" r="1.8" fill="#795548" opacity="0.4"/>
+            <circle cx="40" cy="62" r="1.5" fill="#795548" opacity="0.35"/>
+            <!-- 主莖（垂直）-->
+            <rect x="37" y="4" width="8" height="46" fill="#388E3C" rx="3"/>
+            <rect x="40" y="6" width="2.5" height="40" fill="#66BB6A" rx="1.5" opacity="0.5"/>
+            <!-- 葉片 -->
+            <path d="M41,12 C27,4 11,8 12,18 C13,26 40,21 41,17 Z" fill="#66BB6A"/>
+            <line x1="41" y1="12" x2="21" y2="16" stroke="#388E3C" stroke-width="1.3" opacity="0.6" fill="none"/>
+            <path d="M41,24 C55,16 69,20 68,30 C67,38 42,32 41,28 Z" fill="#81C784"/>
+            <line x1="41" y1="24" x2="60" y2="28" stroke="#388E3C" stroke-width="1.3" opacity="0.6" fill="none"/>
+            <!-- 支持根（從莖基部斜插土中）-->
+            <path d="M38,43 L16,50" stroke="#6D4C41" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M38,37 L8,50"  stroke="#8D6E63" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M44,43 L66,50" stroke="#6D4C41" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M44,37 L74,50" stroke="#8D6E63" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <!-- 根末端錨入土中 -->
+            <circle cx="16" cy="50" r="3"   fill="#5D4037"/>
+            <circle cx="8"  cy="50" r="2.5" fill="#5D4037"/>
+            <circle cx="66" cy="50" r="3"   fill="#5D4037"/>
+            <circle cx="74" cy="50" r="2.5" fill="#5D4037"/>
+          </svg>
+        </div>
+        <div class="mod-name">支持根（支柱根）</div>
+        <div class="mod-desc">從莖部或枝條長出，深入土壤後提供額外的機械支撐，防止植物傾倒</div>
+        <div class="mod-eg">玉米、高粱、榕樹支柱根</div>
+      </div>
+      <div class="mod-card mod-climb">
+        <div class="mod-icon">
+          <!-- 攀附根：沿莖長出小吸盤，攀附在牆壁上 -->
+          <svg viewBox="0 0 80 68" width="70" height="60" style="display:block;margin:0 auto;">
+            <!-- 牆壁（右側）-->
+            <rect x="48" y="0" width="32" height="68" fill="#E0E0E0" rx="2"/>
+            <!-- 磚塊紋路 -->
+            <rect x="48" y="0"  width="32" height="17" fill="#ECEFF1"/>
+            <rect x="48" y="17" width="32" height="17" fill="#E8EAF6"/>
+            <rect x="48" y="34" width="32" height="17" fill="#ECEFF1"/>
+            <rect x="48" y="51" width="32" height="17" fill="#E8EAF6"/>
+            <line x1="48" y1="17" x2="80" y2="17" stroke="#BDBDBD" stroke-width="1.5"/>
+            <line x1="48" y1="34" x2="80" y2="34" stroke="#BDBDBD" stroke-width="1.5"/>
+            <line x1="48" y1="51" x2="80" y2="51" stroke="#BDBDBD" stroke-width="1.5"/>
+            <line x1="64" y1="0"  x2="64" y2="17" stroke="#BDBDBD" stroke-width="1"/>
+            <line x1="56" y1="17" x2="56" y2="34" stroke="#BDBDBD" stroke-width="1"/>
+            <line x1="64" y1="34" x2="64" y2="51" stroke="#BDBDBD" stroke-width="1"/>
+            <line x1="56" y1="51" x2="56" y2="68" stroke="#BDBDBD" stroke-width="1"/>
+            <!-- 土壤 -->
+            <rect x="0" y="57" width="80" height="11" fill="#8D6E63" rx="2"/>
+            <!-- 藤蔓莖（從地面沿牆攀升）-->
+            <path d="M22,64 C21,54 24,42 30,34 C36,26 42,20 46,14 C47,10 47,6 48,3"
+                  stroke="#388E3C" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <!-- 攀附根（吸盤）貼在牆上 -->
+            <line x1="48" y1="3"  x2="60" y2="5"  stroke="#558B2F" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="62" cy="5"  r="5" fill="#7CB342" stroke="#33691E" stroke-width="1.5"/>
+            <line x1="48" y1="17" x2="58" y2="20" stroke="#558B2F" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="60" cy="20" r="5" fill="#7CB342" stroke="#33691E" stroke-width="1.5"/>
+            <line x1="48" y1="31" x2="58" y2="34" stroke="#558B2F" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="60" cy="34" r="5" fill="#7CB342" stroke="#33691E" stroke-width="1.5"/>
+            <line x1="48" y1="45" x2="57" y2="48" stroke="#558B2F" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="59" cy="48" r="5" fill="#7CB342" stroke="#33691E" stroke-width="1.5"/>
+            <!-- 葉片 -->
+            <path d="M34,36 C22,28 12,32 14,40 C16,48 34,43 34,39 Z" fill="#66BB6A"/>
+            <path d="M28,50 C18,44 10,48 12,56 C14,62 28,58 28,52 Z" fill="#81C784"/>
+          </svg>
+        </div>
+        <div class="mod-name">攀附根（附著根）</div>
+        <div class="mod-desc">從莖部長出，能分泌黏液或長出小鉤，攀附在牆壁、岩石或其他植物上</div>
+        <div class="mod-eg">常春藤、薜荔、黃金葛</div>
+      </div>
+      <div class="mod-card mod-breath">
+        <div class="mod-icon">
+          <!-- 呼吸根：從地下水平根向上長出，伸出水面吸收氧氣 -->
+          <svg viewBox="0 0 80 68" width="70" height="60" style="display:block;margin:0 auto;">
+            <!-- 空氣層（上方）-->
+            <rect x="0" y="0" width="80" height="28" fill="#E1F5FE" rx="3"/>
+            <!-- 水層 -->
+            <rect x="0" y="28" width="80" height="10" fill="#29B6F6" opacity="0.45"/>
+            <path d="M0,30 C10,27 20,32 32,29 C44,26 56,32 68,29 C74,27 78,30 80,29"
+                  stroke="#0288D1" stroke-width="1.8" fill="none" opacity="0.7"/>
+            <!-- 泥土層（下方）-->
+            <rect x="0" y="36" width="80" height="32" fill="#795548"/>
+            <circle cx="15" cy="48" r="2"   fill="#6D4C41" opacity="0.5"/>
+            <circle cx="65" cy="55" r="1.8" fill="#6D4C41" opacity="0.4"/>
+            <!-- 地下水平根 -->
+            <path d="M6,52 C24,52 56,52 74,52" stroke="#5D4037" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <!-- 細側根（向下）-->
+            <path d="M18,52 C18,57 19,62 20,66" stroke="#8D6E63" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M62,52 C62,57 61,62 60,66" stroke="#8D6E63" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <!-- 呼吸根（向上穿出水面進入空氣）-->
+            <path d="M22,52 C22,44 22,34 22,18" stroke="#8D6E63" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M40,52 C40,44 40,34 40,13" stroke="#795548" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M58,52 C58,44 58,34 58,18" stroke="#8D6E63" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <!-- 根尖頂端（有皮孔，可換氣）-->
+            <ellipse cx="22" cy="15" rx="5.5" ry="4" fill="#A1887F"/>
+            <circle cx="20" cy="14" r="1.3" fill="#5D4037"/>
+            <circle cx="24" cy="17" r="1.3" fill="#5D4037"/>
+            <ellipse cx="40" cy="10" rx="5.5" ry="4" fill="#8D6E63"/>
+            <circle cx="38" cy="9"  r="1.3" fill="#5D4037"/>
+            <circle cx="42" cy="12" r="1.3" fill="#5D4037"/>
+            <ellipse cx="58" cy="15" rx="5.5" ry="4" fill="#A1887F"/>
+            <circle cx="56" cy="14" r="1.3" fill="#5D4037"/>
+            <circle cx="60" cy="17" r="1.3" fill="#5D4037"/>
+            <!-- O₂ 吸入標示 -->
+            <text x="4"  y="10" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#0288D1">O₂</text>
+            <text x="45" y="7"  font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#0288D1">O₂</text>
+            <text x="65" y="10" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#0288D1">O₂</text>
+            <!-- 向上箭頭 -->
+            <text x="13" y="22" font-family="Arial,sans-serif" font-size="10" fill="#0288D1" opacity="0.75">↓</text>
+            <text x="31" y="18" font-family="Arial,sans-serif" font-size="10" fill="#0288D1" opacity="0.75">↓</text>
+            <text x="64" y="22" font-family="Arial,sans-serif" font-size="10" fill="#0288D1" opacity="0.75">↓</text>
+          </svg>
+        </div>
+        <div class="mod-name">呼吸根（氣根）</div>
+        <div class="mod-desc">生長在沼澤或潮間帶，根部向上生長伸出水面，吸收空氣中的氧氣供地下根部呼吸</div>
+        <div class="mod-eg">水筆仔、欖李、落羽松</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Section 3 — Root Structure
+══════════════════════════════════════════ -->
+<div class="section-outer" id="s3">
+  <div class="card">
+    <div class="section-title">🔬 根的結構</div>
+    <div class="section-sub">點擊根尖各區域，了解它們的功能</div>
+
+    <div class="root-layout">
+      <!-- SVG root longitudinal section -->
+      <div class="root-svg-col">
+        <svg id="rootSVG" viewBox="0 0 300 500" style="width:100%;max-width:280px;display:block;margin:0 auto;cursor:pointer;">
+          <defs>
+            <clipPath id="rootBodyClip">
+              <path d="M 105,40 C 105,40 100,145 97,250 C 94,330 96,380 150,455 C 204,380 206,330 203,250 C 200,145 195,40 195,40 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Background fill -->
+          <rect x="0" y="0" width="300" height="500" fill="#FBE9E7" rx="14"/>
+          <text x="150" y="22" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="11" fill="#888">根尖縱切面（點擊各區域）</text>
+
+          <!-- Zone areas (clipped to root shape) -->
+          <g clip-path="url(#rootBodyClip)">
+            <!-- 成熟區 / 根毛區 -->
+            <rect x="85" y="40" width="130" height="170" fill="#AED581" class="root-part" id="rp-mat" onclick="rootClick('mat')"/>
+            <!-- 伸長區 -->
+            <rect x="85" y="210" width="130" height="100" fill="#DCE775" class="root-part" id="rp-elong" onclick="rootClick('elong')"/>
+            <!-- 分生區 -->
+            <rect x="85" y="310" width="130" height="90" fill="#558B2F" class="root-part" id="rp-meri" onclick="rootClick('meri')"/>
+            <!-- 根冠 -->
+            <rect x="85" y="400" width="130" height="80" fill="#FF8F00" class="root-part" id="rp-cap" onclick="rootClick('cap')"/>
+          </g>
+
+          <!-- Root body outline -->
+          <path d="M 105,40 C 105,40 100,145 97,250 C 94,330 96,380 150,455 C 204,380 206,330 203,250 C 200,145 195,40 195,40 Z"
+                fill="none" stroke="#795548" stroke-width="2.5"/>
+
+          <!-- Root hairs (left side) — in 成熟區 -->
+          <g class="root-part" id="rp-hair" onclick="rootClick('hair')">
+            <line x1="98"  y1="58"  x2="60"  y2="55"  stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="97"  y1="78"  x2="56"  y2="76"  stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="97"  y1="98"  x2="58"  y2="99"  stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="97"  y1="118" x2="55"  y2="120" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="97"  y1="138" x2="57"  y2="142" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="97"  y1="158" x2="60"  y2="163" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="98"  y1="178" x2="62"  y2="184" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <!-- Root hair tips (small circles) -->
+            <circle cx="59"  cy="55"  r="2.5" fill="#7CB342"/>
+            <circle cx="55"  cy="76"  r="2.5" fill="#7CB342"/>
+            <circle cx="57"  cy="99"  r="2.5" fill="#7CB342"/>
+            <circle cx="54"  cy="120" r="2.5" fill="#7CB342"/>
+            <circle cx="56"  cy="142" r="2.5" fill="#7CB342"/>
+            <circle cx="59"  cy="163" r="2.5" fill="#7CB342"/>
+            <circle cx="61"  cy="184" r="2.5" fill="#7CB342"/>
+            <!-- Right side root hairs -->
+            <line x1="202" y1="58"  x2="240" y2="55"  stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="203" y1="78"  x2="244" y2="76"  stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="203" y1="98"  x2="242" y2="99"  stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="203" y1="118" x2="245" y2="120" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="203" y1="138" x2="243" y2="142" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="203" y1="158" x2="240" y2="163" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <line x1="202" y1="178" x2="238" y2="184" stroke="#8BC34A" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="241" cy="55"  r="2.5" fill="#7CB342"/>
+            <circle cx="245" cy="76"  r="2.5" fill="#7CB342"/>
+            <circle cx="243" cy="99"  r="2.5" fill="#7CB342"/>
+            <circle cx="246" cy="120" r="2.5" fill="#7CB342"/>
+            <circle cx="244" cy="142" r="2.5" fill="#7CB342"/>
+            <circle cx="241" cy="163" r="2.5" fill="#7CB342"/>
+            <circle cx="239" cy="184" r="2.5" fill="#7CB342"/>
+          </g>
+
+          <!-- Zone labels with leader lines (right side) -->
+          <!-- 成熟區 label -->
+          <line x1="204" y1="120" x2="220" y2="120" stroke="#7CB342" stroke-width="1.2"/>
+          <text x="224" y="115" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="10.5" font-weight="bold" fill="#33691E">成熟區</text>
+          <text x="224" y="129" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="9.5" fill="#558B2F">（根毛區）</text>
+
+          <!-- 伸長區 label -->
+          <line x1="204" y1="258" x2="220" y2="258" stroke="#827717" stroke-width="1.2"/>
+          <text x="224" y="262" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="10.5" font-weight="bold" fill="#558B2F">伸長區</text>
+
+          <!-- 分生區 label -->
+          <line x1="202" y1="355" x2="220" y2="355" stroke="#33691E" stroke-width="1.2"/>
+          <text x="224" y="359" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="10.5" font-weight="bold" fill="#1B5E20">分生區</text>
+
+          <!-- 根冠 label -->
+          <line x1="200" y1="428" x2="220" y2="428" stroke="#E65100" stroke-width="1.2"/>
+          <text x="224" y="432" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="10.5" font-weight="bold" fill="#BF360C">根冠</text>
+
+          <!-- 根毛 label (left side) -->
+          <line x1="59"  y1="99"  x2="30"  y2="90"  stroke="#7CB342" stroke-width="1"/>
+          <text x="4"  y="88" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="9.5" fill="#33691E">根毛</text>
+
+          <!-- Growth direction arrow -->
+          <text x="150" y="480" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="10" fill="#888">▼ 生長方向</text>
+        </svg>
+      </div>
+
+      <!-- Info panel -->
+      <div class="root-info-col">
+        <div class="root-info-box" id="rootInfoBox">
+          <h3>👆 點擊左側根尖結構</h3>
+          <p>點擊根尖縱切面的各個區域，可以了解它們的構造與功能。</p>
+        </div>
+
+        <!-- Quick-select chips -->
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+          <button onclick="rootClick('mat')"   style="padding:6px 14px;border:1.5px solid #7CB342;border-radius:100px;background:#fff;font-size:.78rem;cursor:pointer;font-family:inherit;color:#33691E;">成熟區</button>
+          <button onclick="rootClick('hair')"  style="padding:6px 14px;border:1.5px solid #8BC34A;border-radius:100px;background:#fff;font-size:.78rem;cursor:pointer;font-family:inherit;color:#33691E;">根毛</button>
+          <button onclick="rootClick('elong')" style="padding:6px 14px;border:1.5px solid #AFB42B;border-radius:100px;background:#fff;font-size:.78rem;cursor:pointer;font-family:inherit;color:#558B2F;">伸長區</button>
+          <button onclick="rootClick('meri')"  style="padding:6px 14px;border:1.5px solid #388E3C;border-radius:100px;background:#fff;font-size:.78rem;cursor:pointer;font-family:inherit;color:#1B5E20;">分生區</button>
+          <button onclick="rootClick('cap')"   style="padding:6px 14px;border:1.5px solid #F57F17;border-radius:100px;background:#fff;font-size:.78rem;cursor:pointer;font-family:inherit;color:#BF360C;">根冠</button>
+        </div>
+
+        <!-- Key fact box -->
+        <div style="margin-top:20px;background:#FFF8E1;border-radius:14px;padding:16px;border-left:4px solid #FFB300;">
+          <div style="font-size:.82rem;font-weight:700;color:#E65100;margin-bottom:6px;">💡 根尖小常識</div>
+          <div style="font-size:.8rem;color:#666;line-height:1.65;">
+            根的生長靠<strong>根尖</strong>（最先端的幾毫米）。根冠保護根尖穿入土壤，分生區不斷製造新細胞，伸長區讓根長長，成熟區的根毛則是吸水的主力！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Section 4 — Root Functions
+══════════════════════════════════════════ -->
+<div class="section-outer" id="s4">
+  <div class="card">
+    <div class="section-title">⚡ 根的功能</div>
+    <div class="section-sub">根不只是「藏在土裡」，它有四大重要功能</div>
+
+    <div class="func-grid">
+      <div class="func-card">
+        <div class="func-icon">
+          <!-- 固定植株：根系抓緊土壤，植株屹立不搖 -->
+          <svg viewBox="0 0 88 80" width="80" height="72" style="display:block;margin:0 auto;">
+            <defs>
+              <linearGradient id="fixSoil" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A1887F"/>
+                <stop offset="100%" stop-color="#6D4C41"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 土壤 -->
+            <rect x="0" y="44" width="88" height="36" fill="url(#fixSoil)" rx="3"/>
+            <!-- 土壤顆粒 -->
+            <circle cx="12" cy="52" r="3"   fill="#8D6E63" opacity="0.6"/>
+            <circle cx="26" cy="58" r="2.5" fill="#795548" opacity="0.5"/>
+            <circle cx="44" cy="62" r="2"   fill="#8D6E63" opacity="0.5"/>
+            <circle cx="62" cy="54" r="3"   fill="#795548" opacity="0.5"/>
+            <circle cx="76" cy="60" r="2.5" fill="#8D6E63" opacity="0.5"/>
+            <circle cx="18" cy="68" r="2"   fill="#795548" opacity="0.4"/>
+            <circle cx="55" cy="70" r="2.5" fill="#8D6E63" opacity="0.4"/>
+            <circle cx="72" cy="72" r="2"   fill="#795548" opacity="0.4"/>
+
+            <!-- 風（右上方吹來的虛線弧）-->
+            <path d="M72,6 C76,4 80,6 80,10 C80,14 76,14 72,14" stroke="#90CAF9" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="3,2"/>
+            <path d="M70,14 C76,12 82,14 82,19 C82,23 76,24 70,22" stroke="#90CAF9" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="3,2"/>
+            <!-- 風箭頭 -->
+            <path d="M62,10 L70,8" stroke="#64B5F6" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <polygon points="70,8 66,5 66,11" fill="#64B5F6"/>
+
+            <!-- 植株莖（稍微傾斜，呈現受風狀態，但根抓住不倒）-->
+            <path d="M44,44 C43,36 42,26 40,14" stroke="#388E3C" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <rect x="38" y="8" width="7" height="8" fill="#388E3C" rx="3"/>
+
+            <!-- 葉片（受風微傾）-->
+            <!-- 左葉 -->
+            <path d="M40,18 C28,8 12,10 14,20 C16,28 38,26 40,22 Z" fill="#66BB6A"/>
+            <line x1="40" y1="18" x2="20" y2="20" stroke="#2E7D32" stroke-width="1.3" fill="none" opacity="0.7"/>
+            <!-- 右葉（受風被吹向右）-->
+            <path d="M40,26 C52,14 66,16 65,26 C64,34 42,32 40,30 Z" fill="#81C784"/>
+            <line x1="40" y1="26" x2="58" y2="26" stroke="#2E7D32" stroke-width="1.3" fill="none" opacity="0.7"/>
+
+            <!-- 直根系（主根）-->
+            <path d="M44,44 C44,52 44,62 43,74" stroke="#8D6E63" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <!-- 主根高光 -->
+            <path d="M45,46 C45,54 45,63 44,73" stroke="#BCAAA4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+            <!-- 側根 — 左側，緊扣土壤 -->
+            <path d="M44,52 C36,50 26,48 18,50" stroke="#A1887F" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M18,50 C12,51 8,54 6,58"   stroke="#BCAAA4" stroke-width="3"   stroke-linecap="round" fill="none"/>
+            <path d="M44,60 C34,59 22,60 14,64"  stroke="#A1887F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+            <!-- 側根 — 右側 -->
+            <path d="M44,52 C52,50 62,48 70,50" stroke="#A1887F" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M70,50 C76,51 80,54 82,58"  stroke="#BCAAA4" stroke-width="3"   stroke-linecap="round" fill="none"/>
+            <path d="M44,60 C54,59 66,60 74,64"  stroke="#A1887F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+            <!-- 根尖抓住土壤顆粒（根尖圓點）-->
+            <circle cx="6"  cy="58" r="3.5" fill="#5D4037"/>
+            <circle cx="14" cy="64" r="3"   fill="#5D4037"/>
+            <circle cx="43" cy="74" r="4"   fill="#5D4037"/>
+            <circle cx="82" cy="58" r="3.5" fill="#5D4037"/>
+            <circle cx="74" cy="64" r="3"   fill="#5D4037"/>
+
+            <!-- 「穩固」符號：地面上的小鎖扣感，用強調弧線 -->
+            <path d="M24,44 C28,40 36,38 44,38 C52,38 60,40 64,44" stroke="#8BC34A" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="func-name">固定植株</div>
+        <div class="func-desc">根系深入土壤，緊緊抓住土壤顆粒，使植物不會被風吹倒或被水沖走。根系越發達，植物越穩固。</div>
+        <div class="func-ex">例：大樹的根可深入地下數公尺，廣布幾十平方公尺</div>
+      </div>
+      <div class="func-card">
+        <div class="func-icon">💧</div>
+        <div class="func-name">吸收水分與礦物質</div>
+        <div class="func-desc">根毛（成熟區）從土壤中吸收水分及溶解於水中的無機鹽（氮、磷、鉀等），再輸送到植物全身。</div>
+        <div class="func-ex">例：一棵大樹一天可吸收數百公升的水分</div>
+      </div>
+      <div class="func-card">
+        <div class="func-icon">🍠</div>
+        <div class="func-name">儲存養分</div>
+        <div class="func-desc">部分植物的根（變態根）能儲存大量的澱粉和糖分，作為植物越冬或萌發時的養分來源。</div>
+        <div class="func-ex">例：地瓜、蘿蔔、胡蘿蔔都是常見的貯藏根</div>
+      </div>
+      <div class="func-card">
+        <div class="func-icon">🌱</div>
+        <div class="func-name">繁殖（營養繁殖）</div>
+        <div class="func-desc">某些植物的根能長出不定芽，進而長成新的植株，達到無性繁殖（營養繁殖）的目的。</div>
+        <div class="func-ex">例：地瓜、菊芋的根可以萌發新芽長成新植株</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Section 5 — Comparison
+══════════════════════════════════════════ -->
+<div class="section-outer" id="s5">
+  <div class="card">
+    <div class="section-title">📊 直根系 vs 鬚根系</div>
+    <div class="section-sub">兩種根系各有優缺點，適應不同的生長環境</div>
+
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="h-tap">🥕 直根系</th>
+          <th class="h-fib">🌾 鬚根系</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>主根特徵</td>
+          <td class="c-tap">主根明顯、粗壯，有主次之分</td>
+          <td class="c-fib">無明顯主根，或主根早期退化</td>
+        </tr>
+        <tr>
+          <td>根的形態</td>
+          <td class="c-tap">主根粗大向下延伸，側根較細</td>
+          <td class="c-fib">眾多細根，粗細相近，向四面擴散</td>
+        </tr>
+        <tr>
+          <td>生長深度</td>
+          <td class="c-tap">可深入土層（深根性）</td>
+          <td class="c-fib">多分布於土壤表層（淺根性）</td>
+        </tr>
+        <tr>
+          <td>吸水範圍</td>
+          <td class="c-tap">可吸取較深層的水分</td>
+          <td class="c-fib">廣布淺層，雨後能快速吸水</td>
+        </tr>
+        <tr>
+          <td>抓土能力</td>
+          <td class="c-tap">主根深插，抗倒伏較強</td>
+          <td class="c-fib">細根廣布，水土保持效果佳</td>
+        </tr>
+        <tr>
+          <td>常見植物</td>
+          <td class="c-tap">雙子葉植物（豆類、蔬菜、果樹）</td>
+          <td class="c-fib">單子葉植物（禾本科：水稻、玉米）</td>
+        </tr>
+        <tr>
+          <td>農業應用</td>
+          <td class="c-tap">蘿蔔、胡蘿蔔等可食用根部</td>
+          <td class="c-fib">草皮種植、邊坡植被固土</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Section 6 — Quiz
+══════════════════════════════════════════ -->
+<div class="section-outer" id="s6">
+  <div class="card">
+    <div class="section-title">📝 小測驗</div>
+    <div class="section-sub">測試你對根的了解！</div>
+
+    <!-- Intro -->
+    <div class="quiz-intro" id="quizIntro">
+      <div class="qi-icon">🌱</div>
+      <p>共 8 題，包含是非題和選擇題<br>每題作答後立即顯示解說</p>
+      <button class="start-btn" onclick="startQuiz()">開始測驗 🚀</button>
+    </div>
+
+    <!-- Quiz body -->
+    <div id="quizBody">
+      <div class="qprog">
+        <div class="qprog-wrap"><div class="qprog-bar" id="qProgBar" style="width:0%"></div></div>
+        <div class="qprog-txt" id="qProgTxt">第 1 / 8 題</div>
+      </div>
+      <div id="qArea"></div>
+    </div>
+
+    <!-- Result -->
+    <div id="quizResult">
+      <div class="res-emoji" id="resEmoji">🎉</div>
+      <div class="res-lbl">答對題數</div>
+      <div class="res-score" id="resScore">0 / 8</div>
+      <div class="res-msg" id="resMsg"></div>
+      <button class="retry-btn" onclick="retryQuiz()">再試一次 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Footer ════════════════════════════════ -->
+<footer>🌱 不同形態的根 互動 Dashboard　｜　適用對象：國小自然　｜　自然數位教材</footer>
+
+<!-- ══════════════════════════════════════════
+     JavaScript
+══════════════════════════════════════════ -->
+<script>
+/* ─── Section 1: Animation Toggle ─── */
+function switchAnim(type, btn) {
+  document.getElementById('tap-view').classList.toggle('active', type === 'tap');
+  document.getElementById('fib-view').classList.toggle('active', type === 'fib');
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ─── Section 3: Root Structure ─── */
+const rootData = {
+  mat: {
+    title: '成熟區（根毛區）',
+    body: '根尖最上方的已分化區域，細胞已停止伸長，分化成各種組織。表皮細胞向外延伸，形成大量細小的「根毛」，大幅增加根的表面積。這是根部吸收水分和無機鹽（礦物質）最主要的部位。'
+  },
+  hair: {
+    title: '根毛',
+    body: '成熟區表皮細胞向外突出形成的細長管狀延伸，每條根毛都是一個細胞。根毛極細而多，能深入土壤顆粒間的縫隙，大幅增加根的吸收面積。土壤中的水分和礦物質主要透過根毛進入植物。'
+  },
+  elong: {
+    title: '伸長區',
+    body: '位於分生區上方，細胞停止分裂後開始大量吸水伸長，細胞體積迅速增大。這是根「長長」的主要區域——正是伸長區細胞的快速伸長，才推動根尖不斷向土壤深處前進。'
+  },
+  meri: {
+    title: '分生區（生長點）',
+    body: '位於根冠正上方，細胞體積小、細胞壁薄、細胞核大，具有旺盛的分裂能力。不斷進行細胞分裂：向上產生新細胞補充伸長區，向下補充根冠磨損的細胞。是根生長的原動力！'
+  },
+  cap: {
+    title: '根冠',
+    body: '位於根最前端（最尖端），由多層薄壁細胞組成，像一頂帽子保護著內部的分生區。根冠細胞會在穿越土壤時不斷磨損脫落，由分生區持續補充新細胞。根冠還能分泌黏液，減少根與土壤的摩擦，幫助根尖穿入堅硬的土壤。'
+  }
+};
+
+function rootClick(id) {
+  document.querySelectorAll('.root-part').forEach(el => el.classList.remove('sel'));
+  const target = document.getElementById('rp-' + id);
+  if (target) target.classList.add('sel');
+  const d = rootData[id];
+  if (d) {
+    document.getElementById('rootInfoBox').innerHTML =
+      `<h3>${d.title}</h3><p>${d.body}</p>`;
+  }
+}
+
+/* ─── Section 6: Quiz ─── */
+const Qs = [
+  {
+    type: 'tf',
+    text: '植物的根可以行光合作用，為植物製造養分。',
+    ans: false,
+    exp: '❌ 不正確！根通常在土壤中，沒有葉綠素，無法進行光合作用。光合作用發生在含葉綠素的葉片和莖。'
+  },
+  {
+    type: 'mc',
+    text: '下列哪一種植物擁有「鬚根系」？',
+    opts: ['A. 菠菜', 'B. 蒲公英', 'C. 水稻', 'D. 胡蘿蔔'],
+    ans: 'C',
+    exp: '✅ 正確是 C。水稻屬於禾本科（單子葉植物），具有鬚根系。菠菜、蒲公英、胡蘿蔔均為雙子葉植物，具有直根系。'
+  },
+  {
+    type: 'tf',
+    text: '直根系有一條明顯粗壯的主根，側根較細，兩者有明顯的粗細差別。',
+    ans: true,
+    exp: '✅ 正確！直根系的最大特徵就是有一條發達的主根，從主根再生出較細的側根，形成有主次之分的根系。'
+  },
+  {
+    type: 'mc',
+    text: '地瓜的食用部分屬於哪一種變態根？',
+    opts: ['A. 氣生根', 'B. 支持根', 'C. 呼吸根', 'D. 貯藏根'],
+    ans: 'D',
+    exp: '✅ 正確是 D。地瓜的根膨大，儲存了大量澱粉，是典型的「貯藏根」。蘿蔔、胡蘿蔔也屬於貯藏根。'
+  },
+  {
+    type: 'mc',
+    text: '根尖哪個區域是吸收水分和無機鹽的最主要部位？',
+    opts: ['A. 根冠', 'B. 分生區', 'C. 伸長區', 'D. 成熟區（根毛區）'],
+    ans: 'D',
+    exp: '✅ 正確是 D。成熟區的表皮細胞長出大量根毛，大幅增加吸收面積，是吸水和吸收礦物質的主要區域。'
+  },
+  {
+    type: 'tf',
+    text: '根毛是由成熟區的表皮細胞向外延伸形成的，每條根毛都是一個細胞。',
+    ans: true,
+    exp: '✅ 正確！根毛是表皮細胞向外突出的管狀延伸，每條根毛就是一個細胞。根毛數量龐大，能大幅增加根的吸收面積。'
+  },
+  {
+    type: 'mc',
+    text: '玉米莖基部長出的「撐腳根」，是哪一種變態根？',
+    opts: ['A. 氣生根', 'B. 攀附根', 'C. 支持根', 'D. 呼吸根'],
+    ans: 'C',
+    exp: '✅ 正確是 C。玉米從莖基部長出數條粗根插入土壤，提供額外支撐，稱為「支持根（支柱根）」，可防止高大的玉米植株倒伏。'
+  },
+  {
+    type: 'tf',
+    text: '根冠的主要功能是進行細胞分裂，讓根尖不斷生長。',
+    ans: false,
+    exp: '❌ 不正確！根冠的功能是「保護根尖」，就像帽子一樣保護內部嬌嫩的分生區不被磨損，並能分泌黏液減少摩擦。負責細胞分裂的是「分生區」！'
+  }
+];
+
+let qIdx = 0, score = 0, answered = false;
+
+function startQuiz() {
+  qIdx = 0; score = 0; answered = false;
+  document.getElementById('quizIntro').style.display = 'none';
+  document.getElementById('quizBody').style.display = 'block';
+  document.getElementById('quizResult').style.display = 'none';
+  renderQ();
+}
+
+function renderQ() {
+  answered = false;
+  const q = Qs[qIdx];
+  document.getElementById('qProgBar').style.width = (qIdx / Qs.length * 100) + '%';
+  document.getElementById('qProgTxt').textContent = `第 ${qIdx + 1} / ${Qs.length} 題`;
+
+  let html = `<div class="q-card">
+    <span class="q-badge">${q.type === 'tf' ? '是非題' : '選擇題'}</span>
+    <div class="q-text">Q${qIdx + 1}. ${q.text}</div>`;
+
+  if (q.type === 'tf') {
+    html += `<div class="tf-row">
+      <button class="tf-btn" onclick="answerTF(true,this)">⭕ 正確</button>
+      <button class="tf-btn" onclick="answerTF(false,this)">❌ 錯誤</button>
+    </div>`;
+  } else {
+    html += `<div class="opts-grid">`;
+    q.opts.forEach((o, i) => {
+      const l = ['A', 'B', 'C', 'D'][i];
+      html += `<button class="opt-btn" onclick="answerMC('${l}',this)">${o}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="q-fb" id="qFB"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">
+      ${qIdx < Qs.length - 1 ? '下一題 →' : '查看結果 🎉'}
+    </button>
+  </div>`;
+
+  document.getElementById('qArea').innerHTML = html;
+}
+
+function answerTF(val, btn) {
+  if (answered) return;
+  answered = true;
+  const q = Qs[qIdx];
+  const ok = (val === q.ans);
+  if (ok) score++;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  document.querySelectorAll('.tf-btn').forEach(b => {
+    b.disabled = true;
+    const isCorrectBtn = b.textContent.includes('正確');
+    if (isCorrectBtn === q.ans) b.classList.add('correct');
+  });
+  showFB(ok, q.exp);
+}
+
+function answerMC(letter, btn) {
+  if (answered) return;
+  answered = true;
+  const q = Qs[qIdx];
+  const ok = (letter === q.ans);
+  if (ok) score++;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.startsWith(q.ans + '.')) b.classList.add('correct');
+  });
+  showFB(ok, q.exp);
+}
+
+function showFB(ok, exp) {
+  const fb = document.getElementById('qFB');
+  fb.className = 'q-fb ' + (ok ? 'correct' : 'wrong');
+  fb.textContent = exp;
+  fb.style.display = 'block';
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= Qs.length) showResult();
+  else renderQ();
+}
+
+function showResult() {
+  document.getElementById('quizBody').style.display = 'none';
+  document.getElementById('quizResult').style.display = 'block';
+  const pct = score / Qs.length;
+  let emoji, msg;
+  if (pct === 1)      { emoji = '🏆'; msg = '滿分！你對根的知識瞭如指掌，超棒！'; }
+  else if (pct >= .75){ emoji = '🌟'; msg = '非常好！再複習一下錯題，就能完全掌握！'; }
+  else if (pct >= .5) { emoji = '👍'; msg = '不錯喔！繼續加油，多看幾次說明就能進步！'; }
+  else                { emoji = '🌱'; msg = '沒關係！再仔細閱讀各單元，重新挑戰吧！'; }
+  document.getElementById('resEmoji').textContent = emoji;
+  document.getElementById('resScore').textContent = score + ' / ' + Qs.length;
+  document.getElementById('resMsg').textContent = msg;
+}
+
+function retryQuiz() {
+  document.getElementById('quizResult').style.display = 'none';
+  document.getElementById('quizIntro').style.display = 'block';
+}
+</script>
+</body>
+</html>
